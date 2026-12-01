@@ -2,7 +2,17 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#010104" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="基于实时 WebGL2 广义相对论光线追踪的《星际穿越》卡冈图雅黑洞交互体验：拖拽环绕、飞向星系与飞船、引力波与潮汐撕裂，支持电脑与手机。" />
+  <meta property="og:title" content="卡冈图雅 — 星际穿越交互式深空体验" />
+  <meta property="og:description" content="实时光线追踪的克尔黑洞，拖拽环绕、投喂恒星、激发引力波。" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23010104'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23E8A652' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23000'/%3E%3C/svg%3E" />
   <title>卡冈图雅 — 星际穿越交互式深空体验</title>
   <style>
     :root {
@@ -626,6 +636,62 @@
       .action-btn { font-size: 11px; padding: 5px 9px; }
       .dossier-card { bottom: 144px; left: 14px; width: calc(100vw - 28px); }
     }
+
+    /* ===== Cross-device compatibility layer ===== */
+    html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    @supports (height: 100dvh) {
+      #stage { height: 100dvh; }
+      .controls-drawer { max-height: calc(100dvh - 180px); }
+    }
+    /* iPhone notch / Android gesture bar safe areas (needs viewport-fit=cover) */
+    .title-block { margin-top: env(safe-area-inset-top, 0px); margin-left: env(safe-area-inset-left, 0px); }
+    .guide-wrap { margin-top: env(safe-area-inset-top, 0px); margin-right: env(safe-area-inset-right, 0px); }
+    .bottom-dock { padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(clamp(14px, 3vw, 40px), env(safe-area-inset-left, 0px)); padding-right: max(clamp(14px, 3vw, 40px), env(safe-area-inset-right, 0px)); }
+    .dossier-card, .controls-drawer { margin-bottom: env(safe-area-inset-bottom, 0px); }
+    .dossier-card { margin-left: env(safe-area-inset-left, 0px); }
+    .controls-drawer { margin-right: env(safe-area-inset-right, 0px); }
+    /* Scrollable panels must be allowed to pan on touch even though the page itself is touch-action:none */
+    .controls-drawer, .guide-card { touch-action: pan-y; overscroll-behavior: contain; }
+    .guide-card { max-height: calc(100vh - 120px); overflow-y: auto; }
+    @supports (height: 100dvh) { .guide-card { max-height: calc(100dvh - 120px); } }
+    /* Let people copy text from the dossier card */
+    .dossier-card, .dossier-card * { user-select: text; -webkit-user-select: text; }
+    .dossier-card button { user-select: none; -webkit-user-select: none; }
+    .presets { position: relative; }
+    .guide-touch { display: none; }
+    #ctxLost { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(1,1,4,0.92); color: var(--photon); align-items: center; justify-content: center; text-align: center; padding: 32px; font-size: 14px; letter-spacing: 0.06em; }
+
+    /* Touch devices: bigger tap targets, single-row swipeable preset bar */
+    @media (pointer: coarse) {
+      .guide-kbd { display: none; }
+      .guide-touch { display: block; }
+      .presets { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x; border-radius: 999px; }
+      .presets::-webkit-scrollbar { display: none; }
+      .preset-btn { flex: 0 0 auto; padding: 10px 12px; font-size: 13px; }
+      .preset-btn::after { bottom: 4px; }
+      .action-btn { min-height: 38px; padding: 8px 12px; }
+      .guide-toggle { min-height: 36px; padding: 8px 14px; }
+      .panel-close { padding: 10px 14px; font-size: 22px; }
+      .mini-switch { min-height: 34px; }
+      input[type="range"] { min-height: 30px; }
+    }
+    @media (max-width: 780px) {
+      .controls-drawer { left: 14px; right: 14px; width: auto; }
+    }
+    /* Landscape phones: very little vertical space */
+    @media (max-height: 520px) {
+      .title-sub { display: none; }
+      .title-main { font-size: 20px; }
+      .telemetry { margin-top: 6px; gap: 14px; }
+      .mission-status { margin-top: 6px; }
+      .bottom-dock { bottom: 6px; gap: 4px; }
+      .controls-drawer, .dossier-card { bottom: 92px; }
+      .dossier-card { width: min(380px, calc(100vw - 28px)); }
+      .controls-drawer { max-height: calc(100vh - 110px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hud, #curtain, .mission-status { transition-duration: 0.01s; }
+    }
   </style>
 </head>
 <body>
@@ -641,7 +707,7 @@
     <header class="title-block">
       <h1 class="title-main">卡冈图雅</h1>
       <p class="title-sub">一亿倍太阳质量克尔黑洞 · 稀有星系与奇异天体实景观测</p>
-      <div class="telemetry" aria-live="polite">
+      <div class="telemetry">
         <div class="metric">
           <span class="metric-label">视界距离</span>
           <span class="metric-value" id="distReadout">17.8 Rs</span>
@@ -672,12 +738,23 @@
           <button class="panel-close" id="guideClose" type="button" aria-label="收起操作指南">×</button>
         </div>
 
+        <div class="guide-touch">
+          <div class="guide-section-title">触屏操作</div>
+          <ul class="guide-list">
+            <li class="guide-item"><span class="guide-key">单指拖动</span><span class="guide-desc">360° 环绕黑洞</span></li>
+            <li class="guide-item"><span class="guide-key">双指捏合</span><span class="guide-desc">拉近 / 拉远镜头</span></li>
+            <li class="guide-item"><span class="guide-key">轻点天体</span><span class="guide-desc">飞向飞船、磁星、虫洞、栖息站或星系</span></li>
+            <li class="guide-item"><span class="guide-key">底部按钮</span><span class="guide-desc">机位可左右滑动；投喂恒星、引力波、配乐、微调等</span></li>
+          </ul>
+        </div>
+        <div class="guide-kbd">
         <div class="guide-section-title">天体探索与镜头</div>
         <ul class="guide-list">
           <li class="guide-item"><span class="guide-key">拖拽 / 滚轮</span><span class="guide-desc">360° 环绕黑洞与缩放</span></li>
-          <li class="guide-item"><span class="guide-key">点击天体</span><span class="guide-desc">飞向飞船、磁星、虫洞或星系</span></li>
+          <li class="guide-item"><span class="guide-key">点击天体</span><span class="guide-desc">飞向飞船、磁星、虫洞、栖息站或星系</span></li>
           <li class="guide-item"><span class="guide-key">Shift+点击</span><span class="guide-desc">从光标处投掷恒星入黑洞</span></li>
           <li class="guide-item"><span class="guide-key">1 – 8</span><span class="guide-desc">快速切换机位与稀有天体</span></li>
+            <li class="guide-item"><span class="guide-key">9 / 0 / T</span><span class="guide-desc">虫洞 / 磁星 / 轨道栖息站</span></li>
           <li class="guide-item"><span class="guide-key">Q / E</span><span class="guide-desc">滚转电影镜头倾角</span></li>
         </ul>
 
@@ -690,6 +767,7 @@
           <li class="guide-item"><span class="guide-key">W A S D</span><span class="guide-desc">飞船姿控微调（冷气尾流）</span></li>
           <li class="guide-item"><span class="guide-key">P / M / H</span><span class="guide-desc">定格时空 / 配乐 / 纯净观影</span></li>
         </ul>
+        </div>
       </div>
     </aside>
 
@@ -721,6 +799,7 @@
         <button class="preset-btn" data-preset="wormhole" type="button">虫洞奇点</button>
         <button class="preset-btn" data-preset="magnetar" type="button">毫秒磁星</button>
         <button class="preset-btn" data-preset="escort" type="button">永恒号</button>
+          <button class="preset-btn" data-preset="station" type="button">轨道栖息站</button>
         <button class="preset-btn" data-preset="polar" type="button">极轴喷流</button>
       </nav>
 
@@ -842,6 +921,8 @@
 
   <button class="restore-btn" id="restoreBtn" type="button">显示界面 (H)</button>
 
+  <div id="ctxLost">图形上下文已丢失，正在尝试恢复…</div>
+
   <div id="fallback">
     <div>
       <h2 style="font-family: var(--font-serif); font-weight: 400; letter-spacing: 0.1em;">无法初始化 WebGL 2 渲染管线</h2>
@@ -875,6 +956,13 @@
         document.getElementById('curtain').style.display = 'none';
         return;
       }
+
+      const ctxLostEl = document.getElementById('ctxLost');
+      [glCanvas, shipCanvas].forEach(c => {
+        c.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); contextLost = true; ctxLostEl.style.display = 'flex'; });
+        // All GPU resources are gone on restore; a clean reload is the most reliable recovery path
+        c.addEventListener('webglcontextrestored', () => { location.reload(); });
+      });
 
       const extColorFloat = gl.getExtension('EXT_color_buffer_float');
       const extColorHalf = gl.getExtension('EXT_color_buffer_half_float');
@@ -3046,7 +3134,25 @@
           }
         }
 
-        addSmoothCylinder(pA, pB, rA, rB, segs, quad, capEnds = true) {
+        // Right-handed box (ax x ay = +az) with an explicit atlas rectangle per face group
+        addBoxFaces(c, ax, ay, az, hx, hy, hz, top, side, bot) {
+          const pt = (sx, sy, sz) => [
+            c[0] + ax[0]*sx*hx + ay[0]*sy*hy + az[0]*sz*hz,
+            c[1] + ax[1]*sx*hx + ay[1]*sy*hy + az[1]*sz*hz,
+            c[2] + ax[2]*sx*hx + ay[2]*sy*hy + az[2]*sz*hz
+          ];
+          const p000=pt(-1,-1,-1), p100=pt(1,-1,-1), p110=pt(1,1,-1), p010=pt(-1,1,-1);
+          const p001=pt(-1,-1, 1), p101=pt(1,-1, 1), p111=pt(1,1, 1), p011=pt(-1,1, 1);
+          const q = (a, b, c2, d, f) => this.addQuad(a, b, c2, d, f.q, f.u0, f.v0, f.u1, f.v1);
+          q(p001, p101, p111, p011, top);
+          q(p100, p000, p010, p110, bot);
+          q(p011, p111, p110, p010, side);
+          q(p101, p001, p000, p100, side);
+          q(p101, p100, p110, p111, side);
+          q(p000, p001, p011, p010, side);
+        }
+
+        addSmoothCylinder(pA, pB, rA, rB, segs, quad, capEnds = true, vA = 0.05, vB = 0.95) {
           const dx = pB[0]-pA[0], dy = pB[1]-pA[1], dz = pB[2]-pA[2];
           const len = Math.hypot(dx, dy, dz) || 1;
           const axis = [dx/len, dy/len, dz/len];
@@ -3065,8 +3171,8 @@
             const pa = [pA[0] + n[0]*rA, pA[1] + n[1]*rA, pA[2] + n[2]*rA];
             const pb = [pB[0] + n[0]*rB, pB[1] + n[1]*rB, pB[2] + n[2]*rB];
             ringA.push(pa); ringB.push(pb);
-            const uvA = this.mapUV(i / segs, 0.05, quad);
-            const uvB = this.mapUV(i / segs, 0.95, quad);
+            const uvA = this.mapUV(i / segs, vA, quad);
+            const uvB = this.mapUV(i / segs, vB, quad);
             this.pos.push(pa[0], pa[1], pa[2], pb[0], pb[1], pb[2]);
             this.norm.push(n[0], n[1], n[2], n[0], n[1], n[2]);
             this.uv.push(uvA[0], uvA[1], uvB[0], uvB[1]);
@@ -3087,6 +3193,8 @@
         }
 
         upload() {
+          const vCount = this.pos.length / 3;
+          const use32 = vCount > 65535;
           const vao = sgl.createVertexArray();
           sgl.bindVertexArray(vao);
           const makeBuf = (arr, loc, size) => {
@@ -3101,9 +3209,9 @@
           makeBuf(this.uv, 2, 2);
           const ib = sgl.createBuffer();
           sgl.bindBuffer(sgl.ELEMENT_ARRAY_BUFFER, ib);
-          sgl.bufferData(sgl.ELEMENT_ARRAY_BUFFER, new Uint16Array(this.idx), sgl.STATIC_DRAW);
+          sgl.bufferData(sgl.ELEMENT_ARRAY_BUFFER, use32 ? new Uint32Array(this.idx) : new Uint16Array(this.idx), sgl.STATIC_DRAW);
           sgl.bindVertexArray(null);
-          return { vao, count: this.idx.length };
+          return { vao, count: this.idx.length, idxType: use32 ? sgl.UNSIGNED_INT : sgl.UNSIGNED_SHORT };
         }
       }
 
@@ -3367,19 +3475,571 @@
       const pulsarTorusMesh = buildQuadMesh();
 
       /* ============================================================================
+       * 4b. ORBITAL HABITAT STATION: 3-ring cruciform megastructure
+       *     -X arm: twin closely-spaced counter-rotating habitat rings + dish + mast + wide solar wings
+       *     +X arm: wide windowed gallery + 3rd giant habitat ring + staggered foreground solar truss booms
+       *     -Y arm: heavy habitat + large geodesic glass biodome + ventral silo + nose cruciform solar array
+       *     +Y arm: long industrial spine + dual tall lattice masts + wide solar wings + ventral saucer pod
+       *     +X/-Y:  L-shaped pressurized corridor bridge with octagonal corner junction node
+       *     +/-Z:   central 6-way hub + sunflower-petal command tower (+Z) + 4-blade reactor tower (-Z)
+       * ========================================================================== */
+      const ST = {
+        hull:   { q: 0, u0: 0.05, v0: 0.555, u1: 0.95, v1: 0.645 },
+        panel:  { q: 0, u0: 0.05, v0: 0.145, u1: 0.95, v1: 0.335 },
+        collar: { q: 0, u0: 0.05, v0: 0.015, u1: 0.95, v1: 0.090 },
+        win:    { q: 0, u0: 0.07, v0: 0.372, u1: 0.28, v1: 0.520 },
+        solar:  { q: 1, u0: 0.0,  v0: 0.0,   u1: 1.0,  v1: 1.0   },
+        dark:   { q: 2, u0: 0.08, v0: 0.48,  u1: 0.92, v1: 0.94  },
+        gold:   { q: 3, u0: 0.08, v0: 0.08,  u1: 0.92, v1: 0.92  }
+      };
+      const STATION_SCALE = 0.72;
+
+      function stBasis(dir) {
+        const l = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+        const d = [dir[0] / l, dir[1] / l, dir[2] / l];
+        const ref = Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+        let u = [d[1]*ref[2] - d[2]*ref[1], d[2]*ref[0] - d[0]*ref[2], d[0]*ref[1] - d[1]*ref[0]];
+        const ul = Math.hypot(u[0], u[1], u[2]) || 1;
+        u = [u[0] / ul, u[1] / ul, u[2] / ul];
+        const v = [d[1]*u[2] - d[2]*u[1], d[2]*u[0] - d[0]*u[2], d[0]*u[1] - d[1]*u[0]];
+        return [u, v, d];
+      }
+
+      function stCyl(mb, a, b, r0, r1, kind, seg = 20, cap = false) {
+        if (kind === 'gold') mb.addSmoothCylinder(a, b, r0, r1, seg, 3, true, 0.10, 0.90);
+        else if (kind === 'win') mb.addSmoothCylinder(a, b, r0, r1, seg, 0, false, 0.365, 0.535);
+        else if (kind === 'dark') mb.addSmoothCylinder(a, b, r0, r1, seg, 2, cap, 0.48, 0.92);
+        else if (kind === 'collar') mb.addSmoothCylinder(a, b, r0, r1, seg, 0, cap, 0.015, 0.092);
+        else if (kind === 'panel') mb.addSmoothCylinder(a, b, r0, r1, seg, 0, cap, 0.145, 0.335);
+        else mb.addSmoothCylinder(a, b, r0, r1, seg, 0, cap, 0.555, 0.645);
+      }
+
+      // Light 2-chord flat lattice truss
+      function stTruss(mb, A, B, up, w, steps, r = 0.0044) {
+        const at = (t, k) => [A[0] + (B[0]-A[0])*t + up[0]*w*k, A[1] + (B[1]-A[1])*t + up[1]*w*k, A[2] + (B[2]-A[2])*t + up[2]*w*k];
+        mb.addSmoothCylinder(at(0, 1), at(1, 1), r, r, 5, 0, false, 0.555, 0.645);
+        mb.addSmoothCylinder(at(0, -1), at(1, -1), r, r, 5, 0, false, 0.555, 0.645);
+        for (let i = 0; i < steps; i++) {
+          const t0 = i / steps, t1 = (i + 1) / steps, k = (i % 2) ? 1 : -1;
+          mb.addSmoothCylinder(at(t0, k), at(t1, -k), r * 0.82, r * 0.82, 5, 0, false, 0.555, 0.645);
+        }
+      }
+
+      // Authentic 3D 4-chord box lattice truss (masts, solar booms, structural corridors)
+      function stTruss4(mb, A, B, hw, steps, r = 0.0042) {
+        const [u, v] = stBasis([B[0] - A[0], B[1] - A[1], B[2] - A[2]]);
+        const pt = (t, su, sv) => [
+          A[0] + (B[0] - A[0]) * t + (u[0] * su + v[0] * sv) * hw,
+          A[1] + (B[1] - A[1]) * t + (u[1] * su + v[1] * sv) * hw,
+          A[2] + (B[2] - A[2]) * t + (u[2] * su + v[2] * sv) * hw
+        ];
+        const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        for (const [su, sv] of corners) {
+          mb.addSmoothCylinder(pt(0, su, sv), pt(1, su, sv), r, r, 5, 0, false, 0.555, 0.645);
+        }
+        for (let i = 0; i < steps; i++) {
+          const t0 = i / steps, t1 = (i + 1) / steps;
+          const flip = (i % 2) === 0;
+          for (let f = 0; f < 4; f++) {
+            const c0 = corners[f], c1 = corners[(f + 1) % 4];
+            const p0 = flip ? pt(t0, c0[0], c0[1]) : pt(t0, c1[0], c1[1]);
+            const p1 = flip ? pt(t1, c1[0], c1[1]) : pt(t1, c0[0], c0[1]);
+            mb.addSmoothCylinder(p0, p1, r * 0.72, r * 0.72, 4, 2, false, 0.48, 0.90);
+          }
+        }
+      }
+
+      // Heavily ribbed aerospace pressure module with end flanges, hoops, axial stiffeners & optional window galleries
+      function stRibbedModule(mb, A, B, r, opts = {}) {
+        const seg = opts.seg || 24;
+        const ribs = opts.ribs != null ? opts.ribs : 3;
+        const axial = opts.axial != null ? opts.axial : 6;
+        const winBands = opts.winBands || [];
+        const bodyKind = opts.kind || 'panel';
+        const d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
+        const len = Math.hypot(d[0], d[1], d[2]) || 1;
+        const [u, v, ax] = stBasis(d);
+        const along = (t) => [A[0] + d[0] * t, A[1] + d[1] * t, A[2] + d[2] * t];
+
+        // Main hull drum + dark/metallic end docking collars
+        stCyl(mb, A, B, r, r, bodyKind, seg, true);
+        const flW = Math.min(0.012, len * 0.08) / len;
+        stCyl(mb, along(0), along(flW), r + 0.011, r + 0.011, opts.collarKind || 'collar', seg, true);
+        stCyl(mb, along(1 - flW), along(1), r + 0.011, r + 0.011, opts.collarKind || 'collar', seg, true);
+
+        // Raised structural hoops along length
+        const hoopHalf = Math.min(0.0055, len * 0.03) / len;
+        for (let i = 1; i <= ribs; i++) {
+          const t = i / (ribs + 1);
+          stCyl(mb, along(t - hoopHalf), along(t + hoopHalf), r + 0.007, r + 0.007, (i % 2 === 0 && opts.goldMid) ? 'gold' : 'hull', seg, true);
+        }
+
+        // Axial exterior stiffening ribs / conduit fairings
+        for (let k = 0; k < axial; k++) {
+          const ang = (k / axial) * Math.PI * 2 + 0.25;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          const off = [(u[0]*ca + v[0]*sa) * (r + 0.003), (u[1]*ca + v[1]*sa) * (r + 0.003), (u[2]*ca + v[2]*sa) * (r + 0.003)];
+          const p0 = along(flW * 1.1), p1 = along(1 - flW * 1.1);
+          mb.addSmoothCylinder([p0[0]+off[0], p0[1]+off[1], p0[2]+off[2]], [p1[0]+off[0], p1[1]+off[1], p1[2]+off[2]], 0.0048, 0.0048, 5, 0, false, 0.02, 0.085);
+        }
+
+        // Warm lit multi-pane observation window bands
+        for (const [t0, t1] of winBands) {
+          stCyl(mb, along(t0), along(t1), r + 0.0024, r + 0.0024, 'win', seg, false);
+          // Thin dark frame bezels above & below the window band
+          const bH = 0.004 / len;
+          stCyl(mb, along(t0 - bH), along(t0), r + 0.0045, r + 0.0045, 'dark', seg, false);
+          stCyl(mb, along(t1), along(t1 + bH), r + 0.0045, r + 0.0045, 'dark', seg, false);
+        }
+      }
+
+      // Hemispherical observation cupola dome (smooth glass + armored base)
+      function stDome(mb, c, ax, r, bands = 6) {
+        for (let i = 0; i < bands; i++) {
+          const p0 = (i / bands) * Math.PI * 0.5, p1 = ((i + 1) / bands) * Math.PI * 0.5;
+          const a = [c[0] + ax[0] * r * Math.sin(p0), c[1] + ax[1] * r * Math.sin(p0), c[2] + ax[2] * r * Math.sin(p0)];
+          const b = [c[0] + ax[0] * r * Math.sin(p1), c[1] + ax[1] * r * Math.sin(p1), c[2] + ax[2] * r * Math.sin(p1)];
+          const glass = i >= 1;
+          mb.addSmoothCylinder(a, b, r * Math.cos(p0), Math.max(r * Math.cos(p1), 0.0008), 22, 0, false,
+            glass ? 0.372 : 0.02, glass ? 0.525 : 0.088);
+        }
+      }
+
+      // Prominent large geodesic glass biodome sphere with interior warm glow & external 3D structural cage ribs!
+      function stGeodesicDome(mb, c, upDir, R) {
+        const [u, v, ax] = stBasis(upDir);
+        const ptOn = (rad, lat, lon) => {
+          const cl = Math.cos(lat), sl = Math.sin(lat), co = Math.cos(lon), so = Math.sin(lon);
+          return [
+            c[0] + (u[0]*co + v[0]*so) * rad * cl + ax[0] * rad * sl,
+            c[1] + (u[1]*co + v[1]*so) * rad * cl + ax[1] * rad * sl,
+            c[2] + (u[2]*co + v[2]*so) * rad * cl + ax[2] * rad * sl
+          ];
+        };
+
+        // Heavy armored mounting collar beneath the biodome
+        const baseLo = [c[0] - ax[0]*0.045, c[1] - ax[1]*0.045, c[2] - ax[2]*0.045];
+        const baseHi = [c[0] - ax[0]*0.008, c[1] - ax[1]*0.008, c[2] - ax[2]*0.008];
+        stCyl(mb, baseLo, baseHi, R * 0.92, R * 1.02, 'collar', 26, true);
+        stCyl(mb, [c[0] - ax[0]*0.015, c[1] - ax[1]*0.015, c[2] - ax[2]*0.015], [c[0] + ax[0]*0.006, c[1] + ax[1]*0.006, c[2] + ax[2]*0.006], R * 1.05, R * 1.04, 'gold', 26, true);
+
+        // Inner lit glass sphere (slightly below equator up to apex)
+        const latBands = 7;
+        for (let i = 0; i < latBands; i++) {
+          const lat0 = -0.18 + (i / latBands) * (Math.PI * 0.5 + 0.18);
+          const lat1 = -0.18 + ((i + 1) / latBands) * (Math.PI * 0.5 + 0.18);
+          const pA = [c[0] + ax[0]*R*Math.sin(lat0), c[1] + ax[1]*R*Math.sin(lat0), c[2] + ax[2]*R*Math.sin(lat0)];
+          const pB = [c[0] + ax[0]*R*Math.sin(lat1), c[1] + ax[1]*R*Math.sin(lat1), c[2] + ax[2]*R*Math.sin(lat1)];
+          const r0 = R * Math.cos(lat0), r1 = Math.max(0.001, R * Math.cos(lat1));
+          // Alternate darker tinted viewport glass & warm glowing greenhouse bands
+          if (i % 2 === 0) mb.addSmoothCylinder(pA, pB, r0, r1, 24, 0, false, 0.375, 0.515);
+          else mb.addSmoothCylinder(pA, pB, r0, r1, 24, 2, false, 0.10, 0.22);
+        }
+
+        // External 3D geodesic rib framework (12 meridian arches + 3 latitude rings + apex hub)
+        const rCage = R * 1.028;
+        const meridians = 12, mSteps = 5;
+        for (let m = 0; m < meridians; m++) {
+          const lon = (m / meridians) * Math.PI * 2;
+          for (let s = 0; s < mSteps; s++) {
+            const lat0 = -0.10 + (s / mSteps) * (Math.PI * 0.5 + 0.10);
+            const lat1 = -0.10 + ((s + 1) / mSteps) * (Math.PI * 0.5 + 0.10);
+            mb.addSmoothCylinder(ptOn(rCage, lat0, lon), ptOn(rCage, lat1, lon), 0.0046, 0.0046, 5, 0, false, 0.555, 0.645);
+          }
+        }
+        for (const latDeg of [8, 34, 60]) {
+          const lat = latDeg * Math.PI / 180;
+          for (let m = 0; m < meridians; m++) {
+            const lon0 = (m / meridians) * Math.PI * 2;
+            const lon1 = ((m + 1) / meridians) * Math.PI * 2;
+            mb.addSmoothCylinder(ptOn(rCage, lat, lon0), ptOn(rCage, lat, lon1), 0.0044, 0.0044, 5, 0, false, 0.555, 0.645);
+          }
+        }
+        // Apex sensor cap
+        stCyl(mb, [c[0] + ax[0]*(R*0.98), c[1] + ax[1]*(R*0.98), c[2] + ax[2]*(R*0.98)],
+                  [c[0] + ax[0]*(R*1.08), c[1] + ax[1]*(R*1.08), c[2] + ax[2]*(R*1.08)], R * 0.18, R * 0.12, 'collar', 14, true);
+      }
+
+      // Parabolic deep-space comms dish with pedestal & feed horn
+      function stDish(mb, basePos, aimDir, r) {
+        const [, , d] = stBasis(aimDir);
+        const pMid = [basePos[0] + d[0]*r*0.24, basePos[1] + d[1]*r*0.24, basePos[2] + d[2]*r*0.24];
+        const pRim = [basePos[0] + d[0]*r*0.44, basePos[1] + d[1]*r*0.44, basePos[2] + d[2]*r*0.44];
+        const pTip = [basePos[0] + d[0]*r*0.95, basePos[1] + d[1]*r*0.95, basePos[2] + d[2]*r*0.95];
+        stCyl(mb, basePos, pMid, r * 0.24, r * 0.66, 'hull', 22, true);
+        stCyl(mb, pMid, pRim, r * 0.66, r, 'panel', 22, false);
+        stCyl(mb, [pRim[0] - d[0]*0.006, pRim[1] - d[1]*0.006, pRim[2] - d[2]*0.006], pRim, r * 1.02, r * 1.02, 'collar', 22, false);
+        stCyl(mb, basePos, pTip, 0.005, 0.0035, 'dark', 6, false);
+        stCyl(mb, [pTip[0] - d[0]*0.015, pTip[1] - d[1]*0.015, pTip[2] - d[2]*0.015], pTip, 0.012, 0.008, 'gold', 10, true);
+      }
+
+      // Twin-sided photovoltaic solar array wing along an arbitrary right-handed frame (boomDir, spanDir, normalDir)
+      function stSolarWing(mb, origin, boomDir, spanDir, normalDir, panels, segLen, halfW, gap = 0.016, kind = ST.solar) {
+        const totalLen = panels * segLen + 0.03;
+        const endPt = [origin[0] + boomDir[0]*totalLen, origin[1] + boomDir[1]*totalLen, origin[2] + boomDir[2]*totalLen];
+        stTruss4(mb, origin, endPt, 0.011, Math.max(4, panels * 2), 0.0034);
+        // Ensure right-handed frame: ax = spanDir, ay = boomDir -> az = spanDir x boomDir
+        const az = [
+          spanDir[1]*boomDir[2] - spanDir[2]*boomDir[1],
+          spanDir[2]*boomDir[0] - spanDir[0]*boomDir[2],
+          spanDir[0]*boomDir[1] - spanDir[1]*boomDir[0]
+        ];
+        const azL = Math.hypot(az[0], az[1], az[2]) || 1;
+        const nrm = [az[0]/azL, az[1]/azL, az[2]/azL];
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < panels; i++) {
+            const along = 0.025 + (i + 0.5) * segLen;
+            const lat = side * (halfW + gap);
+            const ctr = [
+              origin[0] + boomDir[0]*along + spanDir[0]*lat,
+              origin[1] + boomDir[1]*along + spanDir[1]*lat,
+              origin[2] + boomDir[2]*along + spanDir[2]*lat
+            ];
+            mb.addBoxFaces(ctr, spanDir, boomDir, nrm, halfW, segLen * 0.46, 0.0028, kind, ST.hull, kind);
+          }
+        }
+      }
+
+      // Staggered truss boom with spaced pairs of angled photovoltaic paddles (matches foreground lower-right of reference!)
+      function stStaggeredBoom(mb, origin, boomDir, spanDir, tiltRad, pairs, spacing, paddleW, paddleL) {
+        const totalLen = 0.08 + pairs * spacing + 0.04;
+        const endPt = [origin[0] + boomDir[0]*totalLen, origin[1] + boomDir[1]*totalLen, origin[2] + boomDir[2]*totalLen];
+        stTruss4(mb, origin, endPt, 0.018, Math.max(8, pairs * 3), 0.0044);
+
+        const az0 = [
+          spanDir[1]*boomDir[2] - spanDir[2]*boomDir[1],
+          spanDir[2]*boomDir[0] - spanDir[0]*boomDir[2],
+          spanDir[0]*boomDir[1] - spanDir[1]*boomDir[0]
+        ];
+        const azL = Math.hypot(az0[0], az0[1], az0[2]) || 1;
+        const n0 = [az0[0]/azL, az0[1]/azL, az0[2]/azL];
+        const ct = Math.cos(tiltRad), st = Math.sin(tiltRad);
+        const sTilted = [spanDir[0]*ct + n0[0]*st, spanDir[1]*ct + n0[1]*st, spanDir[2]*ct + n0[2]*st];
+        const nTilted = [-spanDir[0]*st + n0[0]*ct, -spanDir[1]*st + n0[1]*ct, -spanDir[2]*st + n0[2]*ct];
+
+        for (let i = 0; i < pairs; i++) {
+          const along = 0.12 + i * spacing;
+          const hub = [origin[0] + boomDir[0]*along, origin[1] + boomDir[1]*along, origin[2] + boomDir[2]*along];
+          // Rotary gimbal cross-collar
+          stCyl(mb,
+            [hub[0] - sTilted[0]*0.036, hub[1] - sTilted[1]*0.036, hub[2] - sTilted[2]*0.036],
+            [hub[0] + sTilted[0]*0.036, hub[1] + sTilted[1]*0.036, hub[2] + sTilted[2]*0.036],
+            0.011, 0.011, 'collar', 10, true);
+          for (const side of [-1, 1]) {
+            const lat = side * (paddleW + 0.030);
+            const ctr = [hub[0] + sTilted[0]*lat, hub[1] + sTilted[1]*lat, hub[2] + sTilted[2]*lat];
+            mb.addBoxFaces(ctr, sTilted, boomDir, nTilted, paddleW, paddleL, 0.0032, ST.solar, ST.hull, ST.solar);
+          }
+        }
+      }
+
+      function buildStationBodyMesh() {
+        const mb = new MeshBuilder();
+        const X = (x) => [x, 0, 0], Y = (y) => [0, y, 0], Z = (z) => [0, 0, z];
+
+        // =====================================================================
+        // 1. CENTRAL 6-WAY ARMORED JUNCTION HUB (0, 0, 0)
+        // =====================================================================
+        stRibbedModule(mb, Z(-0.175), Z(0.175), 0.146, { ribs: 2, axial: 8, winBands: [[0.38, 0.62]], kind: 'panel', goldMid: true, seg: 28 });
+        // Thick armored octagonal docking collars on all 4 horizontal faces (+/-X, +/-Y)
+        stCyl(mb, X(-0.18), X(0.18), 0.126, 0.126, 'collar', 24, true);
+        stCyl(mb, Y(-0.18), Y(0.18), 0.126, 0.126, 'collar', 24, true);
+        // 4 diagonal structural gusset buttresses bracing the central hub intersection
+        for (const [sx, sy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
+          mb.addBoxFaces([sx * 0.115, sy * 0.115, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.036, 0.036, 0.112, ST.collar, ST.dark, ST.collar);
+        }
+
+        // =====================================================================
+        // 2. UPPER COMMAND TOWER (+Z) WITH ICONIC SUNFLOWER SOLAR PETAL CROWN
+        // =====================================================================
+        stRibbedModule(mb, Z(0.175), Z(0.35), 0.104, { ribs: 2, axial: 8, winBands: [[0.28, 0.72]], kind: 'panel', seg: 24 });
+        stCyl(mb, Z(0.35), Z(0.49), 0.082, 0.082, 'collar', 22, true);
+        // Iconic Sunflower Radial Crown of 16 Photovoltaic/Radiator Petals!
+        for (let k = 0; k < 16; k++) {
+          const a = (k / 16) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+          const e = [ca, sa, 0], t = [-sa, ca, 0];
+          // Root radial arm + slender solar petal blade
+          mb.addSmoothCylinder([ca * 0.075, sa * 0.075, 0.42], [ca * 0.275, sa * 0.275, 0.42], 0.0045, 0.0038, 5, 0, false, 0.555, 0.645);
+          mb.addBoxFaces([ca * 0.185, sa * 0.185, 0.42], e, t, [0, 0, 1], 0.092, 0.019, 0.0026, ST.solar, ST.hull, ST.solar);
+        }
+        // Upper Command Bridge Cupola & Observation Cap + Tall Central Spire Mast
+        stRibbedModule(mb, Z(0.49), Z(0.61), 0.088, { ribs: 1, axial: 6, winBands: [[0.25, 0.75]], kind: 'panel', seg: 22 });
+        stCyl(mb, Z(0.61), Z(0.665), 0.074, 0.044, 'hull', 20, true);
+        stDome(mb, Z(0.655), [0, 0, 1], 0.044, 5);
+        stCyl(mb, Z(0.69), Z(0.92), 0.0055, 0.0032, 'hull', 6, false);
+        stCyl(mb, [0, -0.068, 0.81], [0, 0.068, 0.81], 0.0032, 0.0032, 'hull', 5, false);
+        stCyl(mb, [-0.056, 0, 0.75], [0.056, 0, 0.75], 0.0032, 0.0032, 'hull', 5, false);
+
+        // =====================================================================
+        // 3. LOWER VERTICAL REACTOR / DOCKING TOWER (-Z) + 4-BLADE SOLAR CROSS
+        // =====================================================================
+        stRibbedModule(mb, Z(-0.175), Z(-0.46), 0.098, { ribs: 3, axial: 6, winBands: [[0.24, 0.44], [0.62, 0.78]], kind: 'panel', seg: 22 });
+        stCyl(mb, Z(-0.46), Z(-0.56), 0.078, 0.078, 'collar', 20, true);
+        stRibbedModule(mb, Z(-0.56), Z(-0.74), 0.066, { ribs: 2, axial: 4, winBands: [[0.35, 0.65]], kind: 'hull', seg: 18 });
+        stCyl(mb, Z(-0.74), Z(-0.84), 0.058, 0.028, 'gold', 16, true);
+        // 4-Blade Cruciform Radial Solar Vane Array on lower tower (-Z = -0.63)
+        for (let k = 0; k < 4; k++) {
+          const a = (k / 4) * Math.PI * 2 + Math.PI * 0.25;
+          const bDir = [Math.cos(a), Math.sin(a), 0];
+          const sDir = [-Math.sin(a), Math.cos(a), 0];
+          stSolarWing(mb, [bDir[0]*0.064, bDir[1]*0.064, -0.63], bDir, sDir, [0, 0, 1], 3, 0.075, 0.044, 0.012, ST.solar);
+        }
+
+        // =====================================================================
+        // 4. -X ARM (UPPER-LEFT): TWIN PARALLEL GIANT RINGS + DISH + MAST + SOLAR WINGS
+        // =====================================================================
+        // Inner Docking & Hangar Module connecting hub to Ring 1
+        stRibbedModule(mb, X(-0.17), X(-0.37), 0.104, { ribs: 2, axial: 6, winBands: [[0.30, 0.70]], kind: 'panel', seg: 24 });
+        // Recessed illuminated shuttle hangar bay on the foreground (-Y) face of the inner -X module
+        mb.addBoxFaces([-0.27, -0.102, -0.015], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.056, 0.024, 0.042, ST.collar, ST.win, ST.collar);
+
+        // Continuous Heavy Bearing Axle supporting Twin Parallel Rings at x = -0.44 and x = -0.66
+        stCyl(mb, X(-0.36), X(-0.76), 0.092, 0.092, 'collar', 24, true);
+        stCyl(mb, X(-0.535), X(-0.565), 0.112, 0.112, 'gold', 24, true); // Central spacer ring between twin wheels
+
+        // Outer -X Industrial / Comms Module beyond Ring 2 (x = -0.76 .. -1.32)
+        stRibbedModule(mb, X(-0.76), X(-1.14), 0.102, { ribs: 4, axial: 6, winBands: [[0.22, 0.42], [0.62, 0.80]], kind: 'panel', seg: 24 });
+        stCyl(mb, X(-1.14), X(-1.24), 0.082, 0.064, 'collar', 20, true);
+        stCyl(mb, X(-1.24), X(-1.32), 0.064, 0.032, 'gold', 18, true);
+
+        // Large Parabolic Comms Dish mounted dorsally on -X outer module (x = -0.88)
+        stCyl(mb, [-0.88, 0, 0.095], [-0.88, 0, 0.165], 0.018, 0.014, 'collar', 10, true);
+        stDish(mb, [-0.88, 0, 0.165], [0.22, -0.76, 0.60], 0.108);
+
+        // Tall 3D Lattice Antenna Mast rising dorsally at x = -1.03
+        stTruss4(mb, [-1.03, 0, 0.095], [-1.03, 0, 0.44], 0.016, 7, 0.0040);
+        stCyl(mb, [-1.03, 0, 0.44], [-1.03, 0, 0.54], 0.005, 0.003, 'hull', 6, false);
+        stCyl(mb, [-1.03, -0.045, 0.36], [-1.03, 0.045, 0.36], 0.012, 0.012, 'collar', 8, true);
+
+        // Wide Dual Photovoltaic Solar Wings extending laterally (+/-Y) from x = -1.04 (clear of Ring 2!)
+        stSolarWing(mb, [-1.04, -0.10, 0], [0, -1, 0], [1, 0, 0], [0, 0, 1], 6, 0.095, 0.064, 0.014, ST.solar);
+        stSolarWing(mb, [-1.04,  0.10, 0], [0,  1, 0], [-1, 0, 0], [0, 0, 1], 5, 0.095, 0.064, 0.014, ST.solar);
+
+        // =====================================================================
+        // 5. +X ARM (LOWER-RIGHT): WIDE WINDOWED GALLERY + 3RD GIANT RING + STAGGERED SOLAR BOOMS
+        // =====================================================================
+        // Wide Multi-Deck Habitat Gallery with warm golden panoramic decks (x = +0.17 .. +0.64)
+        stRibbedModule(mb, X(0.17), X(0.64), 0.122, { ribs: 4, axial: 8, winBands: [[0.22, 0.40], [0.60, 0.78]], kind: 'hull', goldMid: true, seg: 28 });
+        // Small dorsal observation cupola dome on top of the +X gallery
+        stCyl(mb, [0.42, 0, 0.115], [0.42, 0, 0.145], 0.056, 0.052, 'collar', 18, true);
+        stDome(mb, [0.42, 0, 0.142], [0, 0, 1], 0.050, 5);
+        // Parallel auxiliary pressurized utility cylinder tucked alongside on the +Y flank (matches image!)
+        stRibbedModule(mb, [0.20, 0.152, 0.012], [0.62, 0.152, 0.012], 0.056, { ribs: 3, axial: 4, winBands: [[0.30, 0.68]], kind: 'hull', seg: 18 });
+        stCyl(mb, [0.28, 0.10, 0.012], [0.28, 0.15, 0.012], 0.032, 0.032, 'collar', 12, false);
+        stCyl(mb, [0.54, 0.10, 0.012], [0.54, 0.15, 0.012], 0.032, 0.032, 'collar', 12, false);
+
+        // Axle supporting 3rd Giant Habitat Ring at x = +0.82
+        stCyl(mb, X(0.64), X(0.94), 0.096, 0.096, 'collar', 24, true);
+
+        // Outer +X Forward Docking Complex beyond Ring 3 (x = +0.94 .. +1.34)
+        stRibbedModule(mb, X(0.94), X(1.24), 0.106, { ribs: 3, axial: 6, winBands: [[0.26, 0.68]], kind: 'panel', seg: 24 });
+        stCyl(mb, X(1.24), X(1.34), 0.084, 0.042, 'gold', 18, true);
+
+        // Long Staggered Lattice Solar Truss Booms extending from x = +1.02 along -Y (foreground right!) & +Y (far right!)
+        stStaggeredBoom(mb, [1.02, -0.10, -0.02], [0, -1, 0], [1, 0, 0],  0.34, 4, 0.195, 0.088, 0.068);
+        stStaggeredBoom(mb, [1.02,  0.10,  0.02], [0,  1, 0], [-1, 0, 0], -0.28, 3, 0.195, 0.084, 0.066);
+
+        // =====================================================================
+        // 6. -Y ARM (LOWER-LEFT FOREGROUND): GEODESIC BIODOME + VENTRAL SILO + CRUCIFORM NOSE
+        // =====================================================================
+        // Inner Heavy Habitat Module (y = -0.17 .. -0.54)
+        stRibbedModule(mb, Y(-0.17), Y(-0.54), 0.116, { ribs: 3, axial: 8, winBands: [[0.24, 0.72]], kind: 'panel', goldMid: true, seg: 26 });
+        // Small dorsal sensor cupola on inner -Y module
+        stCyl(mb, [0, -0.34, 0.108], [0, -0.34, 0.135], 0.046, 0.042, 'collar', 16, true);
+        stDome(mb, [0, -0.34, 0.132], [0, 0, 1], 0.040, 5);
+
+        // Biodome Junction Module (y = -0.54 .. -0.88)
+        stRibbedModule(mb, Y(-0.54), Y(-0.88), 0.114, { ribs: 3, axial: 6, winBands: [[0.32, 0.68]], kind: 'panel', seg: 24 });
+        // PROMINENT LARGE GEODESIC GLASS BIODOME SPHERE mounted dorsally at (0, -0.71, +0.165)!
+        stGeodesicDome(mb, [0, -0.71, 0.165], [0, 0, 1], 0.145);
+
+        // Ventral Cylindrical Cargo / Airlock Silo hanging straight down below the biodome!
+        stRibbedModule(mb, [0, -0.71, -0.105], [0, -0.71, -0.38], 0.086, { ribs: 2, axial: 6, winBands: [[0.35, 0.62]], kind: 'hull', seg: 22 });
+        stCyl(mb, [0, -0.71, -0.38], [0, -0.71, -0.44], 0.072, 0.046, 'collar', 18, true);
+
+        // Tapered Forward Docking Nose (y = -0.88 .. -1.26)
+        stRibbedModule(mb, Y(-0.88), Y(-1.14), 0.092, { ribs: 2, axial: 6, winBands: [[0.30, 0.65]], kind: 'panel', seg: 22 });
+        stCyl(mb, Y(-1.14), Y(-1.26), 0.076, 0.036, 'gold', 18, true);
+
+        // Flanking Swept Solar Array Wings on the -Y foreground arm (mounted at y = -0.86, clear of Ring 1!)
+        stSolarWing(mb, [-0.11, -0.86, -0.02], [-1, 0, -0.14], [0, -1, 0], [0, 0, 1], 4, 0.086, 0.062, 0.013, ST.solar);
+        stSolarWing(mb, [ 0.11, -0.86, -0.02], [ 1, 0, -0.14], [0,  1, 0], [0, 0, 1], 4, 0.086, 0.062, 0.013, ST.solar);
+
+        // Vertical Lattice Solar Mast mounted directly atop the nose hub (matches foreground-left mast in reference!)
+        stCyl(mb, [0, -1.04, 0.06], [0, -1.04, 0.11], 0.026, 0.022, 'collar', 12, true);
+        stSolarWing(mb, [0, -1.04, 0.10], [0, 0, 1], [0, -1, 0], [1, 0, 0], 4, 0.088, 0.052, 0.012, ST.solar);
+        stCyl(mb, [0, -1.04, 0.46], [0, -1.04, 0.53], 0.005, 0.003, 'hull', 6, false);
+
+        // Lower-left & lower-right angled nose solar fins at the front nose tip (y = -1.10)
+        for (const a of [Math.PI * 0.82, Math.PI * 1.18, Math.PI * 1.62, Math.PI * 1.92]) {
+          const bDir = [Math.cos(a), 0, Math.sin(a)];
+          stSolarWing(mb, [bDir[0]*0.072, -1.10, bDir[2]*0.072], bDir, [0, -1, 0], [0, 0, 1], 3, 0.072, 0.038, 0.010, ST.solar);
+        }
+
+        // =====================================================================
+        // 7. +Y ARM (UPPER-RIGHT BACKGROUND): INDUSTRIAL SPINE + TALL MASTS + SAUCER POD
+        // =====================================================================
+        stRibbedModule(mb, Y(0.17), Y(0.56), 0.112, { ribs: 3, axial: 6, winBands: [[0.24, 0.72]], kind: 'panel', goldMid: true, seg: 24 });
+        stCyl(mb, Y(0.56), Y(0.64), 0.082, 0.082, 'collar', 20, true);
+        stRibbedModule(mb, Y(0.64), Y(1.06), 0.102, { ribs: 4, axial: 6, winBands: [[0.20, 0.45], [0.60, 0.82]], kind: 'panel', seg: 24 });
+        stCyl(mb, Y(1.06), Y(1.18), 0.082, 0.058, 'collar', 20, true);
+        stCyl(mb, Y(1.18), Y(1.28), 0.058, 0.028, 'gold', 16, true);
+
+        // Tall 3D Lattice Comms Mast #1 at y = +0.58 with comms dish & beacon
+        stTruss4(mb, [0, 0.58, 0.095], [0, 0.58, 0.56], 0.018, 9, 0.0042);
+        stCyl(mb, [0, 0.58, 0.56], [0, 0.58, 0.66], 0.005, 0.003, 'hull', 6, false);
+        stDish(mb, [0.025, 0.58, 0.44], [0.75, -0.55, 0.35], 0.068);
+
+        // Wide Dual Photovoltaic Solar Array Wings extending laterally (+/-X) at y = +0.78 (clear of Rings 1 & 3!)
+        stSolarWing(mb, [-0.10, 0.78, 0.01], [-1, 0, 0], [0, -1, 0], [0, 0, 1], 5, 0.096, 0.064, 0.014, ST.solar);
+        stSolarWing(mb, [ 0.10, 0.78, 0.01], [ 1, 0, 0], [0,  1, 0], [0, 0, 1], 5, 0.096, 0.064, 0.014, ST.solar);
+
+        // Ventral Flying-Saucer Sensor / Observatory Disc Pod hanging underneath at (0, +0.82, -0.22)!
+        stCyl(mb, [0, 0.82, -0.095], [0, 0.82, -0.19], 0.044, 0.058, 'collar', 18, true);
+        stCyl(mb, [0, 0.82, -0.19],  [0, 0.82, -0.225], 0.086, 0.156, 'hull', 28, false);
+        stCyl(mb, [0, 0.82, -0.225], [0, 0.82, -0.242], 0.158, 0.158, 'win',  28, false);
+        stCyl(mb, [0, 0.82, -0.242], [0, 0.82, -0.278], 0.156, 0.072, 'panel', 28, true);
+        stCyl(mb, [0, 0.82, -0.278], [0, 0.82, -0.305], 0.048, 0.022, 'gold', 16, true);
+
+        // Tall 3D Lattice Antenna Mast #2 at y = +0.98
+        stTruss4(mb, [0, 0.98, 0.095], [0, 0.98, 0.62], 0.017, 10, 0.0040);
+        stCyl(mb, [0, 0.98, 0.62], [0, 0.98, 0.72], 0.005, 0.003, 'hull', 6, false);
+        stCyl(mb, [-0.06, 0.98, 0.56], [0.06, 0.98, 0.56], 0.0035, 0.0035, 'hull', 5, false);
+
+        // =====================================================================
+        // 8. L-SHAPED FOREGROUND CONNECTING CORRIDOR BRIDGE (+X, -Y QUADRANT)
+        // =====================================================================
+        // Connects -Y foreground arm (0, -0.38, -0.02) -> Armored Corner Node (0.38, -0.38, -0.02) -> +X gallery (0.38, 0, -0.02)
+        const cNode = [0.38, -0.38, -0.025];
+        stRibbedModule(mb, [0.10, -0.38, -0.025], [0.33, -0.38, -0.025], 0.040, { ribs: 2, axial: 4, winBands: [[0.30, 0.70]], kind: 'hull', seg: 16 });
+        stTruss4(mb, [0.11, -0.38, -0.080], [0.33, -0.38, -0.080], 0.012, 5, 0.0034);
+        stRibbedModule(mb, [0.38, -0.33, -0.025], [0.38, -0.10, -0.025], 0.040, { ribs: 2, axial: 4, winBands: [[0.30, 0.70]], kind: 'hull', seg: 16 });
+        stTruss4(mb, [0.38, -0.33, -0.080], [0.38, -0.11, -0.080], 0.012, 5, 0.0034);
+        // Chunky Armored Octagonal Corner Junction Node at (0.38, -0.38, -0.025)
+        stCyl(mb, [cNode[0], cNode[1], cNode[2] - 0.072], [cNode[0], cNode[1], cNode[2] + 0.072], 0.068, 0.068, 'collar', 10, true);
+        stCyl(mb, [cNode[0], cNode[1], cNode[2] - 0.026], [cNode[0], cNode[1], cNode[2] + 0.026], 0.071, 0.071, 'win', 10, false);
+        stCyl(mb, [cNode[0], cNode[1], cNode[2] + 0.072], [cNode[0], cNode[1], cNode[2] + 0.094], 0.048, 0.036, 'gold', 12, true);
+        stCyl(mb, [cNode[0], cNode[1], cNode[2] - 0.094], [cNode[0], cNode[1], cNode[2] - 0.072], 0.036, 0.048, 'gold', 12, true);
+
+        return mb.upload();
+      }
+
+      // Heavy-Armor Giant Centrifuge Habitat Ring (built once along +X axle, instanced 3x: twin rings on -X + 3rd ring on +X!)
+      function buildStationWheelMesh() {
+        const mb = new MeshBuilder();
+        const Rr = 0.48, N = 48, hy = 0.052, hz = 0.058, hx = Math.PI * Rr / N * 1.03;
+        const Xn = [-1, 0, 0];
+        const at = (r, a, x = 0) => [x, r * Math.cos(a), r * Math.sin(a)];
+
+        for (let k = 0; k < N; k++) {
+          const a = (k / N) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
+          const e = [0, c, sn], t = [0, -sn, c];
+          // Chamfered armored titanium habitat module (bright weathered alloy + warm window bays)
+          mb.addChamferedModule([0, Rr * c, Rr * sn], t, e, Xn, hx, hy, hz, 0, 0);
+          // Heavy structural bulkhead exo-ribs between every module
+          const aj = ((k + 0.5) / N) * Math.PI * 2, cj = Math.cos(aj), sj = Math.sin(aj);
+          const ej = [0, cj, sj], tj = [0, -sj, cj];
+          const isMajor = (k % 4 === 0);
+          const f = (k % 8 === 0) ? ST.gold : (isMajor ? ST.hull : ST.panel);
+          const pad = isMajor ? 0.011 : 0.0065;
+          mb.addBoxFaces([0, Rr * cj, Rr * sj], tj, ej, Xn, isMajor ? 0.0095 : 0.006, hy + pad, hz + pad, f, f, f);
+        }
+
+        // Twin Concentric Exterior Reinforcement Track Rings on front/back faces + Inner Service Rails
+        const trackSpecs = [
+          [Rr + hy * 0.62,  hz + 0.007, 0.0075],
+          [Rr + hy * 0.62, -hz - 0.007, 0.0075],
+          [Rr - hy * 0.62,  hz + 0.007, 0.0075],
+          [Rr - hy * 0.62, -hz - 0.007, 0.0075],
+          [Rr - hy - 0.032,  0.034, 0.0068],
+          [Rr - hy - 0.032, -0.034, 0.0068]
+        ];
+        for (const [rad, xo, tubeR] of trackSpecs) {
+          for (let k = 0; k < N; k++) {
+            const a0 = (k / N) * Math.PI * 2, a1 = ((k + 1) / N) * Math.PI * 2;
+            mb.addSmoothCylinder(at(rad, a0, xo), at(rad, a1, xo), tubeR, tubeR, 5, 0, false, 0.555, 0.645);
+          }
+        }
+        // Periodic vertical stanchion struts connecting inner service rail back to torus belly
+        const rRail = Rr - hy - 0.032;
+        for (const xo of [-0.034, 0.034]) {
+          for (let k = 0; k < N; k += 4) {
+            const a0 = (k / N) * Math.PI * 2;
+            mb.addSmoothCylinder(at(rRail, a0, xo), at(Rr - hy + 0.004, a0, xo), 0.0055, 0.0055, 5, 0, false, 0.555, 0.645);
+          }
+        }
+
+        // 6 Heavy Pressurized Radial Elevator Spokes + 6 3D Lattice Truss Braces
+        const rHub = 0.132, rIn = Rr - hy + 0.005;
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          stCyl(mb, at(rHub - 0.01, a), at(rIn, a), 0.026, 0.026, 'panel', 14);
+          stCyl(mb, at(0.24, a), at(0.32, a), 0.0272, 0.0272, 'win', 14);
+          stCyl(mb, at(rHub + 0.014, a), at(rHub + 0.028, a), 0.034, 0.034, 'collar', 14, true);
+          stCyl(mb, at(rIn - 0.034, a), at(rIn - 0.018, a), 0.034, 0.034, 'gold', 14, true);
+          stCyl(mb, at(rIn - 0.018, a), at(rIn, a), 0.026, 0.044, 'hull', 14);
+        }
+        for (let k = 0; k < 6; k++) {
+          const a = ((k + 0.5) / 6) * Math.PI * 2;
+          stTruss4(mb, at(rHub, a), at(rIn, a), 0.013, 8, 0.0040);
+        }
+
+        // Armored Central Wheel Bearing Hub
+        stCyl(mb, [-0.066, 0, 0], [0.066, 0, 0], rHub, rHub, 'panel', 30, true);
+        stCyl(mb, [-0.026, 0, 0], [0.026, 0, 0], rHub + 0.002, rHub + 0.002, 'win', 30);
+        stCyl(mb, [-0.068, 0, 0], [-0.052, 0, 0], rHub + 0.008, rHub + 0.008, 'collar', 30, true);
+        stCyl(mb, [0.052, 0, 0], [0.068, 0, 0], rHub + 0.008, rHub + 0.008, 'collar', 30, true);
+        stCyl(mb, [-0.078, 0, 0], [-0.068, 0, 0], 0.114, 0.098, 'gold', 24, true);
+        stCyl(mb, [0.068, 0, 0], [0.078, 0, 0], 0.098, 0.114, 'gold', 24, true);
+        return mb.upload();
+      }
+
+      const stationBodyMesh = buildStationBodyMesh();
+      const stationWheelMesh = buildStationWheelMesh();
+
+      // Station pose: slow orbit around Gargantua, gentle yaw, subtle tilt for an iconic 3/4 silhouette
+      function getStationPose() {
+        const a = state.stationAngle, r = state.stationRadius;
+        const pos = [Math.sin(a) * r, 1.25 + Math.sin(a * 1.7) * 0.5, Math.cos(a) * r];
+        const tan = [Math.cos(a), 0, -Math.sin(a)];
+        const Z0 = [0, 1, 0];
+        const Y0 = v3.cross(Z0, tan);
+        const cy = Math.cos(state.stationYaw), sy = Math.sin(state.stationYaw);
+        const X1 = v3.add(v3.scale(tan, cy), v3.scale(Y0, sy));
+        const Y1 = v3.add(v3.scale(tan, -sy), v3.scale(Y0, cy));
+        const tl = 0.14, ct = Math.cos(tl), st = Math.sin(tl);
+        const X = v3.add(v3.scale(X1, ct), v3.scale(Z0, st));
+        const Z = v3.add(v3.scale(X1, -st), v3.scale(Z0, ct));
+        return { pos, X, Y: Y1, Z, S: STATION_SCALE };
+      }
+      // station-local point -> world
+      function stationLocalToWorld(P, lx, ly, lz) {
+        return v3.add(P.pos, v3.scale(v3.add(v3.add(v3.scale(P.X, lx), v3.scale(P.Y, ly)), v3.scale(P.Z, lz)), P.S));
+      }
+
+      /* ============================================================================
        * 5. RESIZE & FRAMEBUFFERS
        * ========================================================================== */
-      let cssW = window.innerWidth, cssH = window.innerHeight, highQuality = true;
+      const coarseInput = window.matchMedia('(pointer: coarse)').matches;
+      // Phones / tablets start on the lighter profile; desktops start on high quality and auto-adapt below
+      let cssW = window.innerWidth, cssH = window.innerHeight, highQuality = !coarseInput;
+      let dynScale = 1.0;                       // adaptive resolution multiplier (0.5 – 1.0)
+      let frameEma = 16.7, adaptFrames = 0, lastAdaptAt = 0, goodSince = 0;
+      let contextLost = false;
+      if (!highQuality) {
+        const qb = document.getElementById('qualityToggle');
+        qb.classList.remove('on'); qb.textContent = '流畅';
+      }
 
       function rebuildBuffers() {
         cssW = window.innerWidth; cssH = window.innerHeight;
         const dpr = Math.min(window.devicePixelRatio || 1, highQuality ? 1.5 : 1.0);
-        const renderScale = highQuality ? 0.92 : 0.68;
+        const renderScale = (highQuality ? 0.92 : 0.68) * dynScale;
 
         glCanvas.width = Math.max(2, Math.floor(cssW * dpr));
         glCanvas.height = Math.max(2, Math.floor(cssH * dpr));
 
-        const shipDpr = Math.min(window.devicePixelRatio || 1, 2);
+        const shipDpr = Math.min(window.devicePixelRatio || 1, highQuality ? 2 : 1.5);
         shipCanvas.width = Math.max(2, Math.floor(cssW * shipDpr));
         shipCanvas.height = Math.max(2, Math.floor(cssH * shipDpr));
         overlayCanvas.width = Math.max(2, Math.floor(cssW * shipDpr));
@@ -3399,7 +4059,36 @@
         streakA = makeFBO(bw, bh, useHalfFloatFBO); streakB = makeFBO(bw, bh, useHalfFloatFBO);
       }
       rebuildBuffers();
-      window.addEventListener('resize', rebuildBuffers);
+      // Debounced resize / rotation; skip no-op events (mobile address-bar jitter)
+      let resizeTimer = 0, lastBuiltW = window.innerWidth, lastBuiltH = window.innerHeight;
+      function onResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (window.innerWidth === lastBuiltW && window.innerHeight === lastBuiltH) return;
+          lastBuiltW = window.innerWidth; lastBuiltH = window.innerHeight;
+          rebuildBuffers();
+        }, 160);
+      }
+      window.addEventListener('resize', onResize);
+      window.addEventListener('orientationchange', onResize);
+
+      // Adaptive resolution: lower the internal render scale if the device cannot keep up, recover slowly when it can
+      function perfAdapt(ms, now) {
+        if (ms <= 0 || ms > 250 || document.hidden) return;     // ignore stalls and tab switches
+        adaptFrames++;
+        frameEma += (ms - frameEma) * 0.06;
+        if (adaptFrames < 90 || now - lastAdaptAt < 2000) return;
+        if (frameEma > 26 && dynScale > 0.52) {                  // slower than ~38 fps
+          dynScale = Math.max(0.5, dynScale - 0.1);
+          lastAdaptAt = now; goodSince = 0; rebuildBuffers();
+        } else if (frameEma < 18.5 && dynScale < 1.0) {          // comfortably above ~54 fps
+          if (!goodSince) goodSince = now;
+          else if (now - goodSince > 6000) {
+            dynScale = Math.min(1.0, dynScale + 0.05);
+            lastAdaptAt = now; goodSince = 0; rebuildBuffers();
+          }
+        } else goodSince = 0;
+      }
 
       /* ============================================================================
        * 6. VECTOR MATH, CAMERA PRESETS & INTERACTIVE MISSION STATE
@@ -3447,6 +4136,7 @@
         magnetar:  { yaw: 0.38,  pitch:  0.22, dist: 3.85, roll: -0.08, fov: 42, targetOffset: [0, 0, 0],          mode: 'magnetar', dossier: 'magnetar' },
         escort:    { yaw: 0.54,  pitch:  0.30, dist: 1.04, roll: -0.12, fov: 40, targetOffset: [0, 0, 0],          mode: 'ship', dossier: 'endurance' },
         ranger:    { yaw: 0.36,  pitch:  0.24, dist: 0.44, roll: -0.09, fov: 38, targetOffset: [0, 0, 0],          mode: 'ranger' },
+        station:   { yaw: 0.96,  pitch:  0.34, dist: 3.08, roll: -0.04, fov: 42, targetOffset: [0, 0, 0],          mode: 'station', dossier: 'station' },
         polar:     { yaw: 0.05,  pitch:  1.06, dist: 21.2, roll:  0.00, fov: 48, targetOffset: [0.0,  0.0,  0.0],  mode: 'bh', dossier: 'jets' }
       };
 
@@ -3532,6 +4222,15 @@
           actionLabel: '投喂奇异物质触发喷流爆发',
           action: () => feedExoticBody(null, 2)
         },
+        station: {
+          title: '深空轨道栖息站 · 三环十字空间站',
+          meta: '双联主环 + 前置巨环 + 穹顶生态舱 · 轨道重型母港',
+          body: '采用大型十字主桁架与多层装甲核心枢纽：左侧并列两座反向自转的巨型离心居住环，右侧连接双层全景舷窗舱与第三座大直径居住环及交错光伏桁架；前臂搭载巨型测地玻璃生态穹顶与垂向货舱，后臂延伸高耸格构天线塔与碟形观测舱，前侧 L 型加压连廊桥与穿梭机群环绕泊靠。',
+          stat: '全长约 360 米 · 三座离心居住环 · 测地玻璃生态穹顶',
+          accent: '',
+          actionLabel: '加速 / 减速居住环自转',
+          action: () => { state.stationSpinTarget = state.stationSpinTarget > 1.5 ? 1 : 3.4; }
+        },
         endurance: {
           title: '永恒号星际母舰 · Endurance',
           meta: '12 舱环形离心人工重力舰 · 直径 64 米',
@@ -3593,7 +4292,7 @@
         tYaw: PRESETS.vast.yaw, tPitch: PRESETS.vast.pitch, tDist: PRESETS.vast.dist,
         tRoll: PRESETS.vast.roll, tFov: PRESETS.vast.fov,
         tTargetOffset: [...PRESETS.vast.targetOffset],
-        camMode: 'bh', // 'bh' | 'ship' | 'ranger' | 'magnetar' | 'wormhole'
+        camMode: 'bh', // 'bh' | 'ship' | 'ranger' | 'magnetar' | 'wormhole' | 'station'
         activePreset: 'vast',
 
         doppler: 1.0,
@@ -3624,6 +4323,14 @@
         magnetarRadius: 13.8,
         wormholePos: [-11.8, 3.6, -4.6],
 
+        // Orbital habitat station (twin spinning habitat wheels on a cruciform truss)
+        stationAngle: -0.835,
+        stationRadius: 8.4,
+        stationYaw: 0,
+        stationSpin: 0,
+        stationSpinBoost: 1,
+        stationSpinTarget: 1,
+
         // Interactive Tidal Disruption Falling Stars / Exotic Matter
         feedCounter: 0,
         fallingBodies: [],
@@ -3639,11 +4346,12 @@
         dockSyncAngle: 0.0,
 
         rcsThrust: [0, 0, 0],
-        hoverTarget: null, // 'endurance' | 'ranger' | 'magnetar' | 'wormhole' | skyMarkerId | null
+        hoverTarget: null, // 'endurance' | 'ranger' | 'magnetar' | 'wormhole' | 'station' | skyMarkerId | null
         shipScreen: { x: 0, y: 0, r: 22, visible: false, depth: 10 },
         rangerScreen: { x: 0, y: 0, r: 16, visible: false, depth: 10 },
         magnetarScreen: { x: 0, y: 0, r: 20, visible: false, depth: 10 },
         wormholeScreen: { x: 0, y: 0, r: 24, visible: false, depth: 10 },
+        stationScreen: { x: 0, y: 0, r: 30, visible: false, depth: 10 },
         skyMarkerScreens: [],
         particles: [],
 
@@ -3705,7 +4413,14 @@
         state.tTargetOffset = [...p.targetOffset];
         state.camMode = p.mode;
         document.querySelectorAll('.preset-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.preset === key);
+          const on = btn.dataset.preset === key;
+          btn.classList.toggle('active', on);
+          if (on) {
+            const nav = btn.parentElement;
+            if (nav && nav.scrollWidth > nav.clientWidth + 2) {
+              nav.scrollTo({ left: btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2, behavior: 'smooth' });
+            }
+          }
         });
         if (p.dossier) openDossier(p.dossier);
         else closeDossier();
@@ -3848,6 +4563,8 @@
           desiredTarget = v3.add(magPos, v3.scale(v3.norm(v3.scale(magPos, -1)), 0.45));
         } else if (state.camMode === 'wormhole') {
           desiredTarget = v3.add(state.wormholePos, v3.scale(v3.norm(v3.scale(state.wormholePos, -1)), 0.35));
+        } else if (state.camMode === 'station') {
+          desiredTarget = getStationPose().pos;
         } else {
           desiredTarget = state.tTargetOffset;
         }
@@ -3858,7 +4575,7 @@
         state.target[2] += (desiredTarget[2] - state.target[2]) * kTarget;
 
         let camPos;
-        if (state.camMode === 'ship' || state.camMode === 'ranger' || state.camMode === 'magnetar' || state.camMode === 'wormhole') {
+        if (state.camMode === 'ship' || state.camMode === 'ranger' || state.camMode === 'magnetar' || state.camMode === 'wormhole' || state.camMode === 'station') {
           let anchor = fleet.shipPos;
           let yawRef = 0.44;
           if (state.camMode === 'ranger') {
@@ -3870,6 +4587,9 @@
           } else if (state.camMode === 'wormhole') {
             anchor = state.wormholePos;
             yawRef = -0.25;
+          } else if (state.camMode === 'station') {
+            anchor = getStationPose().pos;
+            yawRef = 0.30;
           }
           const away = v3.norm(anchor);
           const side = v3.norm(v3.cross([0,1,0], away));
@@ -3962,10 +4682,47 @@
           sgl.uniformMatrix4fv(uShip.model, false, xf.m4);
           sgl.uniformMatrix3fv(uShip.normalMat, false, xf.n3);
           sgl.bindVertexArray(mesh.vao);
-          sgl.drawElements(sgl.TRIANGLES, mesh.count, sgl.UNSIGNED_SHORT, 0);
+          sgl.drawElements(sgl.TRIANGLES, mesh.count, mesh.idxType || sgl.UNSIGNED_SHORT, 0);
         };
 
         drawMesh(enduranceMesh, buildTransform(shipX, shipY, shipZ, ringScale, ringScale, ringScale, shipPos));
+
+        // Orbital habitat station: cruciform megastructure + 3 counter-rotating giant habitat rings + docking shuttles
+        const stPoseNow = getStationPose();
+        const stShuttles = [];
+        {
+          const sp = stPoseNow, S = sp.S;
+          drawMesh(stationBodyMesh, buildTransform(sp.X, sp.Y, sp.Z, S, S, S, sp.pos));
+          for (const [ox, dirSign] of [[-0.44, 1.0], [-0.66, -1.0], [0.82, 0.85]]) {
+            const th = dirSign * state.stationSpin, c = Math.cos(th), sn = Math.sin(th);
+            const Yr = v3.add(v3.scale(sp.Y, c), v3.scale(sp.Z, sn));
+            const Zr = v3.add(v3.scale(sp.Y, -sn), v3.scale(sp.Z, c));
+            drawMesh(stationWheelMesh, buildTransform(sp.X, Yr, Zr, S, S, S, v3.add(sp.pos, v3.scale(sp.X, ox * S))));
+          }
+          // 4 tiny active utility/docking shuttles patrolling & approaching the station bays (just like reference artwork!)
+          const shuttleSpecs = [
+            // 1) Approaching foreground hangar bay near -X / -Y hub
+            { p: [-0.27, -0.28 + Math.sin(simTime * 0.42) * 0.08, -0.02 + Math.cos(simTime * 0.5) * 0.015], f: [0.08, 1.0, 0.04], sc: 0.046 },
+            // 2) Cruising beneath the foreground L-shaped corridor bridge
+            { p: [0.22 + Math.cos(simTime * 0.34) * 0.14, -0.50 + Math.sin(simTime * 0.34) * 0.09, -0.14], f: [-Math.sin(simTime * 0.34), Math.cos(simTime * 0.34), 0.06], sc: 0.044 },
+            // 3) Banking outside the 3rd giant habitat ring on +X foreground
+            { p: [1.14 + Math.sin(simTime * 0.38) * 0.07, -0.34 + Math.cos(simTime * 0.38) * 0.14, -0.26 + Math.sin(simTime * 0.25) * 0.06], f: [Math.cos(simTime * 0.38) * 0.4, -Math.sin(simTime * 0.38), 0.12], sc: 0.048 },
+            // 4) Patrol shuttle near upper-right (+Y) saucer pod
+            { p: [0.30 + Math.sin(simTime * 0.30) * 0.12, 0.72 + Math.cos(simTime * 0.30) * 0.12, -0.10], f: [Math.cos(simTime * 0.30), -Math.sin(simTime * 0.30), 0.05], sc: 0.040 }
+          ];
+          for (const sh of shuttleSpecs) {
+            const wPos = stationLocalToWorld(sp, sh.p[0], sh.p[1], sh.p[2]);
+            const fLoc = v3.norm(sh.f);
+            const fW = v3.norm(v3.add(v3.add(v3.scale(sp.X, fLoc[0]), v3.scale(sp.Y, fLoc[1])), v3.scale(sp.Z, fLoc[2])));
+            let rW = v3.cross(sp.Z, fW);
+            if (v3.len(rW) < 0.05) rW = sp.X;
+            rW = v3.norm(rW);
+            const uW = v3.cross(fW, rW);
+            const scW = sh.sc * S;
+            drawMesh(rangerMesh, buildTransform(rW, uW, fW, scW, scW, scW, wPos));
+            stShuttles.push({ pos: wPos, x: rW, y: uW, z: fW, sc: scW });
+          }
+        }
         drawMesh(rangerMesh,    buildTransform(r1X, r1Y, r1Z, r1Scale, r1Scale, r1Scale, r1Pos));
         drawMesh(rangerMesh,    buildTransform(r2X, r2Y, r2Z, r2Scale, r2Scale, r2Scale, r2Pos));
 
@@ -4157,6 +4914,15 @@
           }
         }
 
+        // 5) Station Patrol Shuttle Twin Cyan Ion Engines
+        for (const sh of stShuttles) {
+          if (isOccludedByBlackHole(sh.pos, cam)) continue;
+          for (const sideS of [-0.16, 0.16]) {
+            const noz = v3.add(sh.pos, v3.add(v3.scale(sh.x, sideS * sh.sc), v3.scale(sh.z, -0.88 * sh.sc)));
+            drawPlume(sh.x, sh.y, sh.z, sh.sc * 1.15, sh.sc * 1.15, sh.sc * 1.65, noz, 0.85, [0.34, 0.78, 1.0]);
+          }
+        }
+
         // C) Volumetric Helical Relativistic Pulsar Jets (2 nested turbulent plasma shells, ZERO stiff cones!)
         sgl.useProgram(progPulsarJet);
         sgl.uniform3f(uPulsarJet.camPos, cam.camPos[0], cam.camPos[1], cam.camPos[2]);
@@ -4328,6 +5094,13 @@
         const whProj = projectPoint(whPos, cam);
         const whVis = Boolean(whProj) && !isOccludedByBlackHole(whPos, cam);
         const whR = whProj ? Math.max(12.0, 0.86 * ((cam.focal * cssH) / whProj.z)) : 0;
+        // --- B2. Orbital habitat station screen target ---
+        const stPose = getStationPose();
+        const stProj = projectPoint(stPose.pos, cam);
+        const stVis = Boolean(stProj) && !isOccludedByBlackHole(stPose.pos, cam);
+        const stR = stProj ? 0.95 * stPose.S * ((cam.focal * cssH) / stProj.z) : 0;
+        state.stationScreen = stVis ? { x: stProj.x, y: stProj.y, r: Math.max(30, stR), visible: true, depth: stProj.z } : { x: 0, y: 0, r: 0, visible: false, depth: 99 };
+
         state.wormholeScreen = whVis ? { x: whProj.x, y: whProj.y, r: Math.max(26, whR * 1.15), visible: true, depth: whProj.z } : { x: 0, y: 0, r: 0, visible: false, depth: 99 };
 
         // --- C. Hydrodynamic Multi-Strand Tidal Disruption Ribbons + Subtle Coronal Bloom for 3D NASA Stars ---
@@ -4482,6 +5255,44 @@
           drawBeacon(wR, '120, 225, 255', bScale * 0.8, navPulse * 0.75);
         }
 
+        // Station navigation beacons (red antenna mast tips, central spire strobe, cyan docking bay glow, amber corner node)
+        if (state.cabinLights > 0.5 && stVis) {
+          const cyc = (simTime + 0.7) % 2.4;
+          const flash = (cyc < 0.08 || (cyc > 0.2 && cyc < 0.28)) ? 1.0 : 0.0;
+          const pulse = 0.55 + 0.45 * Math.sin(simTime * 2.7 + 1.1);
+          const pulseB = 0.55 + 0.45 * Math.sin(simTime * 2.7 + 3.4);
+          const bS = Math.min(2.6, Math.max(0.85, stR * 0.028));
+          const beacon = (lx, ly, lz, rgb, rad, str) => {
+            if (str < 0.05) return;
+            const wp = stationLocalToWorld(stPose, lx, ly, lz);
+            if (isOccludedByBlackHole(wp, cam)) return;
+            const bp = projectPoint(wp, cam);
+            if (!bp) return;
+            const rr = Math.max(1.6, rad);
+            const g = overlayCtx.createRadialGradient(bp.x, bp.y, 0, bp.x, bp.y, rr * 3.6);
+            g.addColorStop(0, `rgba(${rgb}, ${(0.95 * str).toFixed(2)})`);
+            g.addColorStop(0.35, `rgba(${rgb}, ${(0.34 * str).toFixed(2)})`);
+            g.addColorStop(1, `rgba(${rgb}, 0)`);
+            overlayCtx.fillStyle = g;
+            overlayCtx.beginPath(); overlayCtx.arc(bp.x, bp.y, rr * 3.6, 0, Math.PI * 2); overlayCtx.fill();
+          };
+          // Red aviation beacons atop all tall lattice masts & upper-left/lower-left spires (matches reference!)
+          beacon(0, 0, 0.92, '255, 92, 76', bS * 1.1, 0.65 + 0.35 * flash);
+          beacon(-1.03, 0, 0.54, '255, 88, 72', bS * 1.05, pulse * 0.95);
+          beacon(0, 0.58, 0.66, '255, 88, 72', bS * 1.0, pulseB * 0.92);
+          beacon(0, 0.98, 0.72, '255, 88, 72', bS * 1.05, pulse * 0.95);
+          beacon(0, -1.04, 0.53, '255, 92, 76', bS * 1.0, pulseB * 0.92);
+          // Cyan docking bay / hangar & nose beacons
+          beacon(-0.27, -0.13, -0.015, '115, 222, 255', bS * 1.35, 0.78);
+          beacon(-1.32, 0, 0, '255, 248, 232', bS * 0.95, flash);
+          beacon( 1.34, 0, 0, '125, 220, 255', bS * 0.95, pulse * 0.85);
+          beacon(0, -1.26, 0, '125, 220, 255', bS * 0.95, pulseB * 0.85);
+          beacon(0,  1.28, 0, '255, 248, 232', bS * 0.95, flash);
+          // Corner L-bridge node & ventral reactor tower amber beacons
+          beacon(0.38, -0.38, 0.095, '255, 196, 110', bS * 0.85, pulse * 0.72);
+          beacon(0, 0, -0.84, '255, 196, 110', bS * 0.90, pulseB * 0.75);
+        }
+
         // Exhaust micro-sparks
         if (!state.paused && (state.burnTimer > 0 || thrustMag > 0.05 || dockingActive)) {
           const count = state.burnTimer > 0 ? 3 : 1;
@@ -4532,6 +5343,11 @@
             const isHover = state.hoverTarget === 'magnetar';
             const alpha = isHover ? 0.95 : (state.camMode === 'magnetar' ? 0.28 : 0.54);
             drawCallout(magProj.x, magProj.y, Math.max(10, magR * 1.4), '毫秒磁星 PSR J1748', isHover ? '10¹⁵ 高斯强磁场 · 点击靠近观测' : '脉冲中子星', alpha, isHover, '110, 198, 255');
+          }
+          if (stVis) {
+            const isHover = state.hoverTarget === 'station';
+            const alpha = isHover ? 0.95 : (state.camMode === 'station' ? 0.24 : 0.52);
+            drawCallout(stProj.x, stProj.y, Math.max(14, stR * 0.9), '深空轨道栖息站', isHover ? `三环十字空间站 · 轨道 ${v3.len(stPose.pos).toFixed(1)} Rs · 点击抵近` : '三环十字空间站', alpha, isHover, '150, 205, 255');
           }
           if (whVis) {
             const isHover = state.hoverTarget === 'wormhole';
@@ -5176,6 +5992,7 @@
       function getZoomBounds() {
         if (state.camMode === 'ranger') return [0.28, 5.5];
         if (state.camMode === 'ship') return [0.55, 11.0];
+        if (state.camMode === 'station') return [0.7, 9.0];
         if (state.camMode === 'magnetar' || state.camMode === 'wormhole') return [1.6, 12.0];
         return [5.2, 34.0];
       }
@@ -5206,6 +6023,8 @@
             hit = 'endurance';
           } else if (state.magnetarScreen.visible && Math.hypot(e.clientX - state.magnetarScreen.x, e.clientY - state.magnetarScreen.y) <= Math.max(24, state.magnetarScreen.r)) {
             hit = 'magnetar';
+          } else if (state.stationScreen.visible && Math.hypot(e.clientX - state.stationScreen.x, e.clientY - state.stationScreen.y) <= Math.max(30, state.stationScreen.r)) {
+            hit = 'station';
           } else if (state.wormholeScreen.visible && Math.hypot(e.clientX - state.wormholeScreen.x, e.clientY - state.wormholeScreen.y) <= Math.max(26, state.wormholeScreen.r)) {
             hit = 'wormhole';
           } else {
@@ -5245,6 +6064,9 @@
               markInteracted();
             } else if (state.magnetarScreen.visible && Math.hypot(e.clientX - state.magnetarScreen.x, e.clientY - state.magnetarScreen.y) <= Math.max(26, state.magnetarScreen.r)) {
               applyPreset(state.camMode === 'magnetar' ? 'vast' : 'magnetar');
+              markInteracted();
+            } else if (state.stationScreen.visible && Math.hypot(e.clientX - state.stationScreen.x, e.clientY - state.stationScreen.y) <= Math.max(32, state.stationScreen.r)) {
+              applyPreset(state.camMode === 'station' ? 'vast' : 'station');
               markInteracted();
             } else if (state.wormholeScreen.visible && Math.hypot(e.clientX - state.wormholeScreen.x, e.clientY - state.wormholeScreen.y) <= Math.max(28, state.wormholeScreen.r)) {
               applyPreset(state.camMode === 'wormhole' ? 'vast' : 'wormhole');
@@ -5286,8 +6108,11 @@
 
       window.addEventListener('keydown', (e) => {
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-        const k = e.key.toLowerCase();
+        if (e.ctrlKey || e.metaKey || e.altKey) return;                                    // keep browser shortcuts (Ctrl+F, Cmd+P ...)
+        if (e.target && e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; // keyboard users can still press buttons
+        const k = (e.key || '').toLowerCase();
         keys[k] = true;
+        if (e.repeat) return;                                                              // holding a key must not re-trigger toggles
         if (k === ' ') { e.preventDefault(); triggerBurn(); }
         else if (k === 'f') feedExoticBody();
         else if (k === 'g') triggerGravityWave();
@@ -5308,8 +6133,9 @@
         else if (k === '8') applyPreset('whirlpool');
         else if (k === '9') applyPreset('wormhole');
         else if (k === '0') applyPreset('magnetar');
+        else if (k === 't') applyPreset(state.camMode === 'station' ? 'vast' : 'station');
       });
-      window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+      window.addEventListener('keyup', (e) => { keys[(e.key || '').toLowerCase()] = false; });
 
       const drawerEl = document.getElementById('controlsDrawer');
       const drawerBtn = document.getElementById('drawerBtn');
@@ -5386,6 +6212,7 @@
       });
       document.getElementById('qualityToggle').addEventListener('click', (e) => {
         highQuality = !highQuality;
+        dynScale = 1.0; frameEma = 16.7; adaptFrames = 0; goodSince = 0;
         e.currentTarget.classList.toggle('on', highQuality);
         e.currentTarget.textContent = highQuality ? '高画质' : '流畅';
         rebuildBuffers();
@@ -5398,12 +6225,37 @@
       const dilationReadoutEl = document.getElementById('dilationReadout');
       let lastTime = performance.now(), simTime = 0, uiThrottle = 0, wasDocked = true;
 
+      function releaseKeys() { for (const k in keys) keys[k] = false; }
+      window.addEventListener('blur', releaseKeys);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          releaseKeys();
+          if (audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend().catch(() => {});
+          if (audio.customAudioEl) audio.customAudioEl.pause();
+        } else {
+          lastTime = performance.now();
+          if (audio.enabled) {
+            if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {});
+            if (audio.usingCustomFile && audio.customAudioEl) audio.customAudioEl.play().catch(() => {});
+          }
+        }
+      });
+      // iOS Safari only unlocks Web Audio inside touchend / click, not pointerdown
+      const unlockAudio = () => { if (audio.ctx && audio.enabled && audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {}); };
+      window.addEventListener('touchend', unlockAudio, { passive: true });
+      window.addEventListener('click', unlockAudio);
+      // No long-press context menu / iOS pinch-zoom gesture on the stage
+      stageEl.addEventListener('contextmenu', (ev) => ev.preventDefault());
+      document.addEventListener('gesturestart', (ev) => ev.preventDefault());
+
       requestAnimationFrame(() => {
         document.getElementById('curtain').classList.add('revealed');
         setTimeout(() => document.getElementById('hud').classList.add('visible'), 650);
       });
 
       function render(now) {
+        if (contextLost) { lastTime = now; requestAnimationFrame(render); return; }
+        perfAdapt(now - lastTime, now);
         const realDt = Math.max(0.0, Math.min(0.05, (now - lastTime) * 0.001));
         lastTime = now;
         const dt = state.paused ? 0 : realDt;
@@ -5425,6 +6277,10 @@
         state.shipOrbitAngle += dt * (orbitRate + (state.burnTimer > 0 ? 0.055 : 0));
         state.shipSpin += dt * (0.34 * state.spinMultiplier);
         state.magnetarAngle += dt * (prefersReducedMotion ? 0.008 : 0.026);
+        state.stationAngle += dt * (prefersReducedMotion ? 0.003 : 0.010);
+        state.stationYaw += dt * (prefersReducedMotion ? 0.004 : 0.016);
+        state.stationSpinBoost += (state.stationSpinTarget - state.stationSpinBoost) * Math.min(1, dt * 1.6);
+        state.stationSpin += dt * (prefersReducedMotion ? 0.10 : 0.42) * state.stationSpinBoost;
 
         // Gravitational Wave Ripple & Relativistic Tidal Flare decay
         if (state.shockActive) {
